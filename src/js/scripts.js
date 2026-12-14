@@ -4,10 +4,12 @@ import 'lenis/dist/lenis.css';
 
 const featuredProjects = [
     {
-        title: 'Raflora Enterprises',
-        category: 'Web App',
-        description: 'A Flower Arrangement Event Booking & Inventory Management System with Gemini AI-Assisted Image Analysis.',
-        technologies: ['PHP', 'Gemini AI'],
+        title: 'Flower Arrangement Event Booking and Inventory Management System with Gemini AI-Assisted Image Analysis',
+        category: 'CAPSTONE · 2025–2026',
+        role: 'Lead Programmer',
+        context: 'Raflora Enterprise',
+        description: 'A capstone system for flower arrangement event bookings and inventory management, with Gemini AI-assisted image analysis.',
+        tags: ['Gemini AI', 'Image analysis', 'Event booking', 'Inventory'],
         repository: 'https://github.com/grclismer/RafloraEnterprise',
         screenshots: [
             { src: '/projects/Raflora%20Enterprise/raflora-1.png', alt: 'Raflora Enterprises home page' },
@@ -16,10 +18,12 @@ const featuredProjects = [
         ]
     },
     {
-        title: 'Concern Tracker',
-        category: 'Web App',
-        description: 'A tracking system for managing user and client concerns and issues efficiently.',
-        technologies: ['TypeScript'],
+        title: 'Student Concern Submission and Tracking System',
+        category: 'HACKATHON · 2025–2026',
+        role: 'Lead Programmer',
+        context: 'Global Reciprocal Colleges',
+        description: 'A school project for submitting student concerns and following their progress.',
+        tags: ['Student submissions', 'Concern tracking', 'School project'],
         repository: 'https://github.com/grclismer/ConcernTracker',
         screenshots: [
             { src: '/projects/ConcernTrack/concerntrack-1.png', alt: 'Concern Tracker dashboard' },
@@ -29,9 +33,11 @@ const featuredProjects = [
     },
     {
         title: 'SocialMedia-Konek',
-        category: 'Android / APK',
+        category: 'MOBILE APP',
+        role: 'Developer',
+        context: 'Android / APK',
         description: 'A mobile social platform connecting users through post feeds and user profiles.',
-        technologies: ['Flutter', 'Dart'],
+        tags: ['Flutter', 'Dart', 'Social platform'],
         repository: 'https://github.com/grclismer/AMC-KONEK',
         screenshots: [
             { src: '/projects/Konek_App/konek-1.jpg', alt: 'SocialMedia-Konek mobile app screen' },
@@ -41,9 +47,11 @@ const featuredProjects = [
     },
     {
         title: 'E-Commerce App',
-        category: 'Android / APK',
-        description: 'A feature-rich online shopping mobile app with product catalog, cart, and checkout flow.',
-        technologies: ['Flutter', 'Dart'],
+        category: 'MOBILE APP',
+        role: 'Developer',
+        context: 'Android / APK',
+        description: 'A mobile shopping app with a product catalog, cart, and checkout flow.',
+        tags: ['Flutter', 'Dart', 'E-commerce'],
         repository: 'https://github.com/grclismer/PaymentApp',
         screenshots: [
             { src: '/projects/Ecommerce_App/eccomerce-1.jpg', alt: 'E-Commerce app product catalog' },
@@ -58,11 +66,20 @@ function renderFeaturedProjects() {
 
     featuredProjects.forEach((project, index) => {
         const card = document.createElement('article');
-        card.className = 'card project-card';
+        card.className = 'card project-card project-flip-card';
+        card.setAttribute('aria-label', `${project.title} project card`);
+
+        const cardInner = document.createElement('div');
+        cardInner.className = 'project-card-inner';
+
+        const front = document.createElement('div');
+        front.className = 'project-card-face project-card-front';
+        front.tabIndex = 0;
+        front.setAttribute('aria-label', `${project.title} screenshots. Click to view project details.`);
 
         const gallery = document.createElement('div');
         gallery.className = 'project-screenshots';
-        if (project.category === 'Android / APK') {
+        if (project.category === 'MOBILE APP') {
             gallery.classList.add('project-screenshots-mobile');
         }
         gallery.setAttribute('aria-label', `${project.title} screenshots`);
@@ -138,14 +155,21 @@ function renderFeaturedProjects() {
                 });
 
                 let touchStartX = 0;
+                let suppressFlipUntil = 0;
                 gallery.addEventListener('touchstart', event => {
                     touchStartX = event.changedTouches[0].clientX;
                 }, { passive: true });
                 gallery.addEventListener('touchend', event => {
                     const swipeDistance = event.changedTouches[0].clientX - touchStartX;
                     if (Math.abs(swipeDistance) < 45) return;
+                    suppressFlipUntil = Date.now() + 350;
                     updateCarousel(activeScreenshot + (swipeDistance < 0 ? 1 : -1));
                 }, { passive: true });
+                gallery.addEventListener('click', event => {
+                    if (Date.now() < suppressFlipUntil) {
+                        event.stopPropagation();
+                    }
+                });
 
                 controls.append(previousButton, nextButton, counter, indicators);
                 gallery.appendChild(controls);
@@ -156,13 +180,22 @@ function renderFeaturedProjects() {
             gallery.textContent = 'Screenshots coming soon';
         }
 
-        const body = document.createElement('div');
-        body.className = 'card-body';
-
         const category = document.createElement('span');
         category.className = 'tag project-category';
         category.textContent = project.category;
         gallery.appendChild(category);
+
+        front.appendChild(gallery);
+
+        const back = document.createElement('div');
+        back.className = 'project-card-face project-card-back';
+        back.tabIndex = 0;
+        back.setAttribute('aria-label', `${project.title} details. Click to return to screenshots.`);
+        back.setAttribute('aria-hidden', 'true');
+        back.inert = true;
+
+        const backHeader = document.createElement('div');
+        backHeader.className = 'project-card-back-header';
 
         const projectNumber = document.createElement('span');
         projectNumber.className = 'project-card-number';
@@ -176,28 +209,72 @@ function renderFeaturedProjects() {
         description.className = 'card-text';
         description.textContent = project.description;
 
-        const technologies = document.createElement('div');
-        technologies.className = 'project-technologies';
-        project.technologies.forEach(technology => {
+        const projectMeta = document.createElement('div');
+        projectMeta.className = 'project-card-meta';
+
+        const role = document.createElement('span');
+        role.className = 'project-role-badge';
+        role.textContent = project.role;
+
+        const context = document.createElement('span');
+        context.className = 'project-context';
+        context.textContent = project.context;
+
+        projectMeta.append(role, context);
+
+        const tags = document.createElement('div');
+        tags.className = 'project-tags';
+        tags.setAttribute('aria-label', 'Languages and tools');
+        project.tags.forEach(tag => {
             const badge = document.createElement('span');
             badge.className = 'tag project-tech-tag';
-            badge.textContent = technology;
-            technologies.appendChild(badge);
+            badge.textContent = tag;
+            tags.appendChild(badge);
         });
 
-        const links = document.createElement('div');
-        links.className = 'project-links';
-
         const codeLink = document.createElement('a');
-        codeLink.className = 'project-link';
+        codeLink.className = 'project-link project-repo-link';
         codeLink.href = project.repository;
         codeLink.target = '_blank';
         codeLink.rel = 'noopener noreferrer';
-        codeLink.innerHTML = '<i class="fab fa-github" aria-hidden="true"></i> View Code';
-        links.appendChild(codeLink);
+        codeLink.setAttribute('aria-label', `Open ${project.title} GitHub repository in a new tab`);
+        codeLink.innerHTML = '<i class="fab fa-github" aria-hidden="true"></i>';
 
-        body.append(projectNumber, title, description, technologies, links);
-        card.append(gallery, body);
+        const backFooter = document.createElement('div');
+        backFooter.className = 'project-card-back-footer';
+        backFooter.append(tags, codeLink);
+
+        backHeader.append(projectNumber);
+        back.append(backHeader, title, description, projectMeta, backFooter);
+        cardInner.append(front, back);
+        card.appendChild(cardInner);
+
+        const setFlipped = (isFlipped, moveFocus = false) => {
+            card.classList.toggle('is-flipped', isFlipped);
+            front.setAttribute('aria-hidden', String(isFlipped));
+            back.setAttribute('aria-hidden', String(!isFlipped));
+            front.inert = isFlipped;
+            back.inert = !isFlipped;
+
+            if (moveFocus) {
+                (isFlipped ? back : front).focus({ preventScroll: true });
+            }
+        };
+
+        const toggleFromFace = (face, isFlipped) => {
+            face.addEventListener('click', event => {
+                if (event.target.closest('button, a')) return;
+                setFlipped(isFlipped, true);
+            });
+            face.addEventListener('keydown', event => {
+                if (event.target !== face || (event.key !== 'Enter' && event.key !== ' ')) return;
+                event.preventDefault();
+                setFlipped(isFlipped, true);
+            });
+        };
+
+        toggleFromFace(front, true);
+        toggleFromFace(back, false);
         container.appendChild(card);
     });
 }
@@ -278,18 +355,152 @@ function setupProjectsHorizontalScroll(lenis) {
     window.addEventListener('load', measureProjectsTrack, { once: true });
 }
 
+function initializeThemeToggle() {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (!themeToggle) return;
+
+    const icon = themeToggle.querySelector('i');
+    const label = themeToggle.querySelector('span');
+    const applyTheme = theme => {
+        const isDark = theme === 'dark';
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+        icon.className = `fas ${isDark ? 'fa-sun' : 'fa-moon'}`;
+        label.textContent = isDark ? 'Light' : 'Dark';
+    };
+
+    applyTheme(document.documentElement.dataset.theme);
+    themeToggle.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+
+        try {
+            localStorage.setItem('portfolio-theme', nextTheme);
+        } catch (error) {
+            console.warn('The theme preference could not be saved.', error);
+        }
+    });
+}
+
+function setupPillNavigation() {
+    const nav = document.querySelector('.portfolio-navbar .navbar-nav');
+    const pill = nav?.querySelector('.nav-pill-indicator');
+    const links = Array.from(nav?.querySelectorAll('.nav-link') || []);
+    if (!nav || !pill || links.length === 0) return () => {};
+
+    const mobileQuery = window.matchMedia('(max-width: 991.98px)');
+    let activeLink = nav.querySelector('.nav-link.active') || links[0];
+    let pointerLink = null;
+    let highlightedLink = null;
+
+    const movePill = link => {
+        if (mobileQuery.matches || !link) {
+            if (mobileQuery.matches) pointerLink = null;
+            highlightedLink = null;
+            pill.classList.remove('is-visible');
+            pill.classList.remove('is-filled');
+            return;
+        }
+
+        const item = link.closest('.nav-item');
+        if (!item) return;
+
+        const shouldRise = highlightedLink !== link;
+        highlightedLink = link;
+        pill.style.width = `${item.offsetWidth}px`;
+        pill.style.height = `${item.offsetHeight}px`;
+        pill.style.transform = `translate3d(${item.offsetLeft}px, -50%, 0)`;
+        pill.classList.add('is-visible');
+
+        if (shouldRise) {
+            pill.classList.remove('is-filled');
+            requestAnimationFrame(() => pill.classList.add('is-filled'));
+        }
+    };
+
+    links.forEach(link => {
+        link.addEventListener('pointerenter', () => {
+            if (mobileQuery.matches) return;
+            pointerLink = link;
+            movePill(link);
+        });
+        link.addEventListener('focus', () => movePill(link));
+    });
+
+    nav.addEventListener('pointerleave', () => {
+        pointerLink = null;
+        movePill(activeLink);
+    });
+    nav.addEventListener('focusout', event => {
+        if (!nav.contains(event.relatedTarget)) movePill(activeLink);
+    });
+
+    window.addEventListener('resize', () => movePill(pointerLink || activeLink));
+    movePill(activeLink);
+
+    return link => {
+        if (link) activeLink = link;
+        movePill(pointerLink || activeLink);
+    };
+}
+
+function setupAnimatedContent() {
+    const selector = [
+        '.hero-eyebrow',
+        '.typewriter-container',
+        '.hero-subtitle',
+        '.hero-buttons',
+        '.social-hero',
+        '.section-heading',
+        '.about-overview-card',
+        '.projects-showcase-heading',
+        '.project-card',
+        '.github-profile-cta',
+        '.skill-group',
+        '.contact-info',
+        '.contact-form'
+    ].join(', ');
+    const elements = document.querySelectorAll(selector);
+
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+        });
+    }, {
+        threshold: 0.14,
+        rootMargin: '0px 0px -6% 0px'
+    });
+
+    elements.forEach(element => {
+        const siblingIndex = Array.from(element.parentElement.children).indexOf(element);
+        element.style.setProperty('--content-delay', `${Math.min(siblingIndex, 4) * 70}ms`);
+        element.classList.add('animated-content');
+        observer.observe(element);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    initializeThemeToggle();
     const smoothScroll = setupSmoothScroll();
     renderFeaturedProjects();
     setupProjectsHorizontalScroll(smoothScroll);
+    const updatePillNavigation = setupPillNavigation();
+    setupAnimatedContent();
 
     // Initialize Typed.js
     const typed = new Typed('#typed-text', {
         strings: [
             'Frontend Developer',
-            'UI/UX Designer',
-            'JavaScript Expert',
-            'React Specialist',
+            'UI/UX Enthusiast',
+            'AI-Assisted Developer',
+            'Critical Thinking',
             'Problem Solver'
         ],
         typeSpeed: 50,
@@ -337,6 +548,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 const navbarCollapse = document.querySelector('.navbar-collapse.show');
                 if (navbarCollapse) {
                     navbarCollapse.classList.remove('show');
+                    const toggler = document.querySelector('.navbar-toggler[aria-controls="navbarNav"]');
+                    toggler?.classList.add('collapsed');
+                    toggler?.setAttribute('aria-expanded', 'false');
                 }
             }
         });
@@ -345,7 +559,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Update active nav link based on scroll position
     function updateActiveNavLink() {
         const sections = document.querySelectorAll('section');
-        const navLinks = document.querySelectorAll('.nav-link');
+        const navLinks = document.querySelectorAll('.portfolio-navbar .nav-link');
         
         let currentSection = '';
         
@@ -358,35 +572,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 currentSection = section.getAttribute('id');
             }
         });
+
+        if (!currentSection && window.scrollY < (document.getElementById('about')?.offsetTop || 0)) {
+            currentSection = 'home';
+        }
         
+        let currentLink = null;
         navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === `#${currentSection}`) {
-                link.classList.add('active');
+            const isCurrent = link.getAttribute('href') === `#${currentSection}`;
+            link.classList.toggle('active', isCurrent);
+            if (isCurrent) {
+                link.setAttribute('aria-current', 'page');
+                currentLink = link;
+            } else {
+                link.removeAttribute('aria-current');
             }
         });
+        updatePillNavigation(currentLink);
     }
 
-    // Animate progress bars when in view
-    const progressBars = document.querySelectorAll('.progress-bar');
-    const progressObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const bar = entry.target;
-                const width = bar.getAttribute('data-width') + '%';
-                bar.style.width = width;
-                progressObserver.unobserve(bar);
-            }
-        });
-    }, {
-        threshold: 0.5,
-        rootMargin: '0px 0px -50px 0px'
-    });
-
-    progressBars.forEach(bar => {
-        bar.style.width = '0%';
-        progressObserver.observe(bar);
-    });
+    updateActiveNavLink();
 
     // Contact form handling
     const contactForm = document.getElementById('contactForm');
@@ -520,7 +725,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             : isRateLimited
                             ? `${result.message || 'The contact form is temporarily rate-limited.'}${retryMessage}`
                             : isServerError
-                            ? 'The contact service is temporarily unavailable. Please try again in a little while or email me directly.'
+                            ? result.message || 'The contact service is temporarily unavailable. Please try again in a little while or email me directly.'
                             : result.message || 'Check the form details and try again.',
                         isServerError
                     );

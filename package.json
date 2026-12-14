@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names PHP,VITE \"php -d upload_max_filesize=8M -d post_max_size=20M -S 127.0.0.1:8000 -t public\" \"vite\"",
+    "dev": "concurrently --kill-others-on-fail --names PHP,VITE \"php -d extension=fileinfo -d upload_max_filesize=8M -d post_max_size=20M -S 127.0.0.1:8000 -t public\" \"vite\"",
     "dev:vite": "vite",
     "build": "vite build"
   },

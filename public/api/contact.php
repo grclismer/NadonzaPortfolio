@@ -114,50 +114,52 @@ if (
     respond(422, 'Check your name, email, subject, and message, then try again.');
 }
 
-$rateLimitDirectory = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
-    . DIRECTORY_SEPARATOR . 'nadonza-portfolio-contact-limits';
-if (!is_dir($rateLimitDirectory) && !mkdir($rateLimitDirectory, 0700, true) && !is_dir($rateLimitDirectory)) {
-    error_log('Could not create the contact form rate-limit directory.');
-    respond(500, 'The message could not be sent right now. Please try again later.');
-}
-
 $clientAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-$rateLimitPath = $rateLimitDirectory . DIRECTORY_SEPARATOR . hash('sha256', $clientAddress) . '.txt';
-$rateLimitHandle = fopen($rateLimitPath, 'c+');
-if ($rateLimitHandle === false || !flock($rateLimitHandle, LOCK_EX)) {
-    if (is_resource($rateLimitHandle)) {
+if (!(PHP_SAPI === 'cli-server' && in_array($clientAddress, ['127.0.0.1', '::1'], true))) {
+    $rateLimitDirectory = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
+        . DIRECTORY_SEPARATOR . 'nadonza-portfolio-contact-limits';
+    if (!is_dir($rateLimitDirectory) && !mkdir($rateLimitDirectory, 0700, true) && !is_dir($rateLimitDirectory)) {
+        error_log('Could not create the contact form rate-limit directory.');
+        respond(500, 'The message could not be sent right now. Please try again later.');
+    }
+
+    $rateLimitPath = $rateLimitDirectory . DIRECTORY_SEPARATOR . hash('sha256', $clientAddress) . '.txt';
+    $rateLimitHandle = fopen($rateLimitPath, 'c+');
+    if ($rateLimitHandle === false || !flock($rateLimitHandle, LOCK_EX)) {
+        if (is_resource($rateLimitHandle)) {
+            fclose($rateLimitHandle);
+        }
+        error_log('Could not access the contact form rate limit.');
+        respond(500, 'The message could not be sent right now. Please try again later.');
+    }
+
+    $recentRequests = [];
+    while (($timestamp = fgets($rateLimitHandle)) !== false) {
+        $timestamp = (int) trim($timestamp);
+        if ($timestamp > time() - 3600) {
+            $recentRequests[] = $timestamp;
+        }
+    }
+
+    if (count($recentRequests) >= 5) {
+        $retryAfter = max(1, $recentRequests[0] + 3600 - time());
+        flock($rateLimitHandle, LOCK_UN);
         fclose($rateLimitHandle);
+        header('Retry-After: ' . $retryAfter);
+        respond(429, 'The contact form allows up to 5 attempts per hour from this connection. This message was not sent.');
     }
-    error_log('Could not access the contact form rate limit.');
-    respond(500, 'The message could not be sent right now. Please try again later.');
-}
 
-$recentRequests = [];
-while (($timestamp = fgets($rateLimitHandle)) !== false) {
-    $timestamp = (int) trim($timestamp);
-    if ($timestamp > time() - 3600) {
-        $recentRequests[] = $timestamp;
+    $recentRequests[] = time();
+    rewind($rateLimitHandle);
+    if (!ftruncate($rateLimitHandle, 0) || fwrite($rateLimitHandle, implode(PHP_EOL, $recentRequests) . PHP_EOL) === false) {
+        flock($rateLimitHandle, LOCK_UN);
+        fclose($rateLimitHandle);
+        error_log('Could not update the contact form rate limit.');
+        respond(500, 'The message could not be sent right now. Please try again later.');
     }
-}
-
-if (count($recentRequests) >= 5) {
-    $retryAfter = max(1, $recentRequests[0] + 3600 - time());
     flock($rateLimitHandle, LOCK_UN);
     fclose($rateLimitHandle);
-    header('Retry-After: ' . $retryAfter);
-    respond(429, 'The contact form allows up to 5 attempts per hour from this connection. This message was not sent.');
 }
-
-$recentRequests[] = time();
-rewind($rateLimitHandle);
-if (!ftruncate($rateLimitHandle, 0) || fwrite($rateLimitHandle, implode(PHP_EOL, $recentRequests) . PHP_EOL) === false) {
-    flock($rateLimitHandle, LOCK_UN);
-    fclose($rateLimitHandle);
-    error_log('Could not update the contact form rate limit.');
-    respond(500, 'The message could not be sent right now. Please try again later.');
-}
-flock($rateLimitHandle, LOCK_UN);
-fclose($rateLimitHandle);
 
 $attachments = [];
 $totalAttachmentSize = 0;
@@ -185,7 +187,7 @@ if (isset($_FILES['attachments'])) {
         respond(422, 'Attach no more than 5 files.');
     }
 
-    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+    $fileInfo = null;
     for ($index = 0; $index < $fileCount; $index++) {
         $uploadError = $uploadedFiles['error'][$index] ?? UPLOAD_ERR_NO_FILE;
         if ($uploadError === UPLOAD_ERR_NO_FILE) {
@@ -208,6 +210,14 @@ if (isset($_FILES['attachments'])) {
             || !is_uploaded_file($temporaryPath)
         ) {
             respond(422, 'Only image, PDF, and DOCX files up to 8 MB each are accepted.');
+        }
+
+        if (!class_exists(finfo::class)) {
+            error_log('The PHP fileinfo extension is unavailable for contact form attachments.');
+            respond(503, 'File attachments are unavailable because PHP fileinfo is not enabled. Remove attachments and try again.');
+        }
+        if ($fileInfo === null) {
+            $fileInfo = new finfo(FILEINFO_MIME_TYPE);
         }
 
         $mimeType = $fileInfo->file($temporaryPath);

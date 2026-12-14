@@ -1,11 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nadonza Lismer | Portfolio</title>
-    <meta name="description" content="Portfolio of Nadonza Lismer - Web Developer & Designer">
-    <meta name="keywords" content="web developer, portfolio, frontend, JavaScript, React, HTML, CSS">
+    <title>Lismer John Nadonza | Frontend Developer</title>
+    <meta name="description" content="Lismer John Nadonza is a BSIT student at Global Reciprocal College seeking an OJT or internship opportunity.">
+    <meta name="keywords" content="Lismer John Nadonza, BSIT student, frontend developer, OJT, internship, PHP, Laravel, JavaScript">
+    <script>
+        try {
+            if (localStorage.getItem('portfolio-theme') === 'dark') {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        } catch (error) {
+            console.warn('The saved theme preference could not be read.', error);
+        }
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/favicon.png">
     <link rel="stylesheet" href="/src/assets/styles.css">
@@ -16,21 +25,29 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top portfolio-navbar">
         <div class="container">
             <a class="navbar-brand" href="#home">
+                <span class="brand-mark" aria-hidden="true">LN</span>
                 <span class="brand-text">Lismer John Nadonza</span>
             </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ml-auto">
+                    <li class="nav-pill-indicator" aria-hidden="true"></li>
                     <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
                     <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
                     <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
                     <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
                     <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                    <li class="nav-item theme-toggle-item">
+                        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                            <i class="fas fa-moon" aria-hidden="true"></i>
+                            <span>Dark</span>
+                        </button>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -42,11 +59,12 @@
             <div class="row align-items-center min-vh-100">
                 <div class="col-lg-6 text-center text-lg-left">
                     <div class="hero-content">
-                        <h1 class="hero-title animate__animated animate__fadeInDown">Hi, I'm <span class="highlight">Lismer John Nadonza</span></h1>
+                        <p class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span> BSIT STUDENT <span aria-hidden="true">·</span> OPEN TO OJT</p>
+                        <h1 class="hero-title animate__animated animate__fadeInDown">Hi, I’m <span class="highlight">Lismer John Nadonza</span></h1>
                         <div class="typewriter-container">
-                            <p class="lead" id="typed-text"></p>
+                            <p class="lead" id="typed-text" aria-label="Frontend Developer, UI/UX Enthusiast, AI-Assisted Developer, Critical Thinking, Problem Solver"></p>
                         </div>
-                        <p class="hero-subtitle">Frontend Developer & UI/UX Enthusiast</p>
+                        <p class="hero-subtitle">I’m studying for a BS in Information Technology at Global Reciprocal College (2026–2027), building practical web applications, and looking for an OJT or internship opportunity.</p>
                         <div class="hero-buttons mt-4">
                             <a href="#projects" class="btn btn-primary btn-lg mr-3">
                                 <i class="fas fa-code mr-2"></i>View Projects
@@ -64,11 +82,17 @@
                     </div>
                 </div>
                 <div class="col-lg-6 text-center">
-                    <div class="profile-container animate__animated animate__fadeIn">
-                        <img src="/myprofile.jpg" alt="Lismer John Nadonza" class="profile-img">
-                        <div class="profile-badge">
-                            <span>Student</span>
+                    <div class="portrait-stage animate__animated animate__fadeIn">
+                        <span class="portrait-orbit portrait-orbit-one" aria-hidden="true"></span>
+                        <span class="portrait-orbit portrait-orbit-two" aria-hidden="true"></span>
+                        <div class="profile-container">
+                            <img src="/myprofile.jpg" alt="Portrait of Lismer John Nadonza" class="profile-img">
+                            <div class="profile-badge">
+                                <i class="fas fa-briefcase" aria-hidden="true"></i>
+                                <span>Seeking OJT</span>
+                            </div>
                         </div>
+                        <p class="portrait-caption">Information Technology <span>·</span> 2026–2027</p>
                     </div>
                 </div>
             </div>
@@ -79,59 +103,91 @@
     </header>
 
     <!-- About Section -->
-    <section id="about" class="py-5">
+    <section id="about" class="about-section">
         <div class="container">
-            <h2 class="section-title text-center mb-5">About Me</h2>
-            <div class="row align-items-center">
-                <div class="col-lg-6 mb-4 mb-lg-0">
-                    <div class="about-content">
-                        <h3 class="mb-4">Passionate Developer Creating Digital Experiences</h3>
-                        <p class="mb-4">I'm a frontend developer with a passion for creating beautiful, functional, and user-friendly web applications. With expertise in modern web technologies, I transform ideas into interactive digital experiences.</p>
-                        <div class="about-features">
-                            <div class="feature-item">
-                                <i class="fas fa-rocket"></i>
-                                <div>
-                                    <h5>Fast & Responsive</h5>
-                                    <p>Optimized for performance and mobile devices</p>
-                                </div>
-                            </div>
-                            <div class="feature-item">
-                                <i class="fas fa-code"></i>
-                                <div>
-                                    <h5>Clean Code</h5>
-                                    <p>Well-structured and maintainable codebase</p>
-                                </div>
-                            </div>
-                            <div class="feature-item">
-                                <i class="fas fa-paint-brush"></i>
-                                <div>
-                                    <h5>Modern Design</h5>
-                                    <p>Eye-catching UI with great user experience</p>
-                                </div>
-                            </div>
+            <div class="section-heading">
+                <p class="section-kicker">A little about me</p>
+                <h2 class="section-title">Learning by building practical things</h2>
+                <p class="section-intro">I’m a BSIT student preparing for an OJT or internship. I enjoy shaping clear interfaces, solving problems thoughtfully, and using AI-assisted tools as part of my development workflow.</p>
+            </div>
+
+            <div class="about-overview-grid">
+                <article class="about-overview-card about-focus-card">
+                    <span class="about-card-icon"><i class="fas fa-compass" aria-hidden="true"></i></span>
+                    <div class="about-card-content">
+                        <p class="about-card-label">Current focus</p>
+                        <h3>Ready to learn, contribute, and grow</h3>
+                        <p class="about-card-description">Looking for an opportunity to apply my IT studies while contributing to practical web projects and collaborative teams.</p>
+                    </div>
+                    <div class="focus-tags" aria-label="Professional focus">
+                        <span>Clean UI/UX</span>
+                        <span>Critical problem-solving</span>
+                        <span>AI-assisted development</span>
+                    </div>
+                </article>
+                <article class="about-overview-card language-card">
+                    <span class="about-card-icon"><i class="fas fa-language" aria-hidden="true"></i></span>
+                    <div class="about-card-content">
+                        <p class="about-card-label">Languages</p>
+                        <h3>Fluent in Filipino and English</h3>
+                        <p class="about-card-description">Comfortable communicating and collaborating in both languages.</p>
+                    </div>
+                    <div class="language-pills"><span>Filipino</span><span>English</span></div>
+                </article>
+
+                <article class="about-overview-card education-card">
+                    <span class="about-card-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                    <div class="about-card-content">
+                        <p class="about-card-label">Education</p>
+                        <h3>Academic background</h3>
+                    </div>
+                    <div class="about-card-details education-details">
+                        <div class="about-detail-entry">
+                            <div class="about-detail-entry-heading"><h4>BS in Information Technology</h4><span class="about-detail-date">2026–2027</span></div>
+                            <p>Global Reciprocal College</p>
+                        </div>
+                        <div class="about-detail-entry">
+                            <div class="about-detail-entry-heading"><h4>Senior High School · ICT Strand</h4><span class="about-detail-date">2017–2019</span></div>
+                            <p>Datamex Institute of Computer and Technology</p>
                         </div>
                     </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="stats-container">
-                        <div class="stat-item">
-                            <h3>50+</h3>
-                            <p>Projects Completed</p>
-                        </div>
-                        <div class="stat-item">
-                            <h3>3+</h3>
-                            <p>Years Experience</p>
-                        </div>
-                        <div class="stat-item">
-                            <h3>100%</h3>
-                            <p>Client Satisfaction</p>
-                        </div>
-                        <div class="stat-item">
-                            <h3>∞</h3>
-                            <p>Coffee Cups</p>
-                        </div>
+                </article>
+
+                <article class="about-overview-card experience-card">
+                    <span class="about-card-icon"><i class="fas fa-boxes" aria-hidden="true"></i></span>
+                    <div class="about-card-content">
+                        <div class="about-card-label-row"><p class="about-card-label">Part-time experience</p><span class="about-card-date">Mar–Jun 2025</span></div>
+                        <h3>Warehouse Sorter / Bagger</h3>
                     </div>
-                </div>
+                    <div class="about-card-details experience-details">
+                        <p class="about-card-organization">J&amp;T Express <span class="employment-type">Part-Time</span></p>
+                        <p class="about-card-description">Sorted and organized high-volume packages accurately under strict daily dispatch deadlines.</p>
+                    </div>
+                </article>
+
+                <article class="about-overview-card experience-card">
+                    <span class="about-card-icon"><i class="fas fa-spa" aria-hidden="true"></i></span>
+                    <div class="about-card-content">
+                        <div class="about-card-label-row"><p class="about-card-label">Part-time experience</p><span class="about-card-date">Dec 2023–Jan 2025</span></div>
+                        <h3>Floral Designer Helper</h3>
+                    </div>
+                    <div class="about-card-details experience-details">
+                        <p class="about-card-organization">Raflora Enterprise <span class="employment-type">Part-Time</span></p>
+                        <p class="about-card-description">Assisted with custom floral arrangements, inventory, and on-schedule client event orders.</p>
+                    </div>
+                </article>
+
+                <article class="about-overview-card experience-card">
+                    <span class="about-card-icon"><i class="fas fa-code" aria-hidden="true"></i></span>
+                    <div class="about-card-content">
+                        <p class="about-card-label">Project leadership</p>
+                        <h3>Lead Programmer</h3>
+                    </div>
+                    <div class="about-card-details experience-details">
+                        <p class="about-card-organization">Capstone and school projects</p>
+                        <p class="about-card-description">Led programming work on collaborative academic and capstone projects.</p>
+                    </div>
+                </article>
             </div>
         </div>
     </section>
@@ -143,9 +199,9 @@
                 <div class="container projects-stage-inner">
                     <div class="projects-showcase-heading">
                         <div>
-                            <span class="projects-eyebrow">Portfolio showcase</span>
+                            <span class="projects-eyebrow">Selected academic work</span>
                             <h2 class="section-title">Featured Projects</h2>
-                            <p class="projects-intro">A selection of web and mobile applications I’ve built.</p>
+                            <p class="projects-intro">Capstone and school projects where I contributed as Lead Programmer.</p>
                         </div>
                         <div class="projects-scroll-status">
                             <span class="projects-scroll-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Scroll to explore</span>
@@ -162,92 +218,39 @@
         <div class="container">
             <div class="github-profile-cta text-center">
                 <i class="fab fa-github" aria-hidden="true"></i>
-                <p>Want to see more? Explore all my labs, experiments, and open-source work on <a href="https://github.com/grclismer" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+                <p>Explore the project repositories and more on <a href="https://github.com/grclismer" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
             </div>
         </div>
     </section>
 
     <!-- Skills Section -->
-    <section id="skills" class="py-5">
+    <section id="skills" class="skills-section">
         <div class="container">
-            <h2 class="section-title text-center mb-5">My Skills</h2>
-            <div class="row">
-                <div class="col-lg-6 mb-5">
-                    <h3 class="mb-4">Technical Skills</h3>
-                    <div class="skill-item mb-4">
-                        <div class="skill-header">
-                            <h5>HTML & CSS</h5>
-                            <span class="skill-percent">95%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar" role="progressbar" data-width="95"></div>
-                        </div>
+            <div class="section-heading">
+                <p class="section-kicker">What I work with</p>
+                <h2 class="section-title">Skills &amp; tools</h2>
+                <p class="section-intro">A practical toolkit built through coursework and project work—without arbitrary skill ratings.</p>
+            </div>
+            <div class="skill-groups-grid">
+                <article class="skill-group">
+                    <span class="skill-group-index">01</span>
+                    <div class="skill-group-heading"><i class="fas fa-code" aria-hidden="true"></i><h3>Programming &amp; Web</h3></div>
+                    <div class="skill-chip-list">
+                        <span>Python</span><span>PHP</span><span>Laravel</span><span>JavaScript</span><span>HTML</span><span>CSS</span>
                     </div>
-                    <div class="skill-item mb-4">
-                        <div class="skill-header">
-                            <h5>JavaScript</h5>
-                            <span class="skill-percent">88%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar" role="progressbar" data-width="88"></div>
-                        </div>
+                </article>
+                <article class="skill-group">
+                    <span class="skill-group-index">02</span>
+                    <div class="skill-group-heading"><i class="fas fa-database" aria-hidden="true"></i><h3>Database</h3></div>
+                    <div class="skill-chip-list"><span>MySQL</span></div>
+                </article>
+                <article class="skill-group">
+                    <span class="skill-group-index">03</span>
+                    <div class="skill-group-heading"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><h3>AI &amp; Development Tools</h3></div>
+                    <div class="skill-chip-list">
+                        <span>Gemini API Integration</span><span>Prompt Engineering</span><span>AI-Assisted Development</span><span>Git / GitHub</span>
                     </div>
-                    <div class="skill-item mb-4">
-                        <div class="skill-header">
-                            <h5>React</h5>
-                            <span class="skill-percent">85%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar" role="progressbar" data-width="85"></div>
-                        </div>
-                    </div>
-                    <div class="skill-item mb-4">
-                        <div class="skill-header">
-                            <h5>Node.js</h5>
-                            <span class="skill-percent">78%</span>
-                        </div>
-                        <div class="progress">
-                            <div class="progress-bar" role="progressbar" data-width="78"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <h3 class="mb-4">Tools & Technologies</h3>
-                    <div class="tools-container">
-                        <div class="tool-item">
-                            <i class="fab fa-git-alt"></i>
-                            <span>Git</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fab fa-npm"></i>
-                            <span>npm</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fab fa-figma"></i>
-                            <span>Figma</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fab fa-sass"></i>
-                            <span>Sass</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fab fa-bootstrap"></i>
-                            <span>Bootstrap</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fas fa-database"></i>
-                            <span>MongoDB</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fab fa-aws"></i>
-                            <span>AWS</span>
-                        </div>
-                        <div class="tool-item">
-                            <i class="fas fa-terminal"></i>
-                            <span>CLI</span>
-                        </div>
-                    </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
