@@ -602,13 +602,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const statusTitle = status.querySelector('.contact-form-status-title');
         const statusMessage = status.querySelector('.contact-form-status-message');
         const statusEmail = status.querySelector('.contact-form-status-email');
-        const attachmentsInput = document.getElementById('attachments');
-        const attachmentList = document.getElementById('attachment-list');
-        const attachmentDropZone = document.getElementById('attachment-drop-zone');
-        const maxFileCount = 5;
-        const maxFileSize = 8 * 1024 * 1024;
-        const maxTotalFileSize = 15 * 1024 * 1024;
-        const allowedExtensions = /\.(jpe?g|png|gif|webp|pdf|docx)$/i;
 
         function showContactStatus(type, title, message, showEmail = false) {
             status.className = `contact-form-status is-${type}`;
@@ -623,47 +616,6 @@ document.addEventListener('DOMContentLoaded', function() {
             status.hidden = true;
         });
 
-        attachmentsInput.addEventListener('change', function() {
-            const files = Array.from(attachmentsInput.files);
-            const totalSize = files.reduce((total, file) => total + file.size, 0);
-
-            if (files.length > maxFileCount) {
-                attachmentsInput.setCustomValidity('Choose no more than 5 files.');
-            } else if (files.some(file => !allowedExtensions.test(file.name))) {
-                attachmentsInput.setCustomValidity('Only image, PDF, and DOCX files are supported.');
-            } else if (files.some(file => file.size > maxFileSize)) {
-                attachmentsInput.setCustomValidity('Each file must be 8 MB or smaller.');
-            } else if (totalSize > maxTotalFileSize) {
-                attachmentsInput.setCustomValidity('Attachments must total 15 MB or less.');
-            } else {
-                attachmentsInput.setCustomValidity('');
-            }
-
-            attachmentList.textContent = files.length
-                ? `${files.length} file${files.length === 1 ? '' : 's'} selected: ${files.map(file => file.name).join(', ')}`
-                : 'No files selected.';
-        });
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            attachmentDropZone.addEventListener(eventName, function(event) {
-                event.preventDefault();
-                attachmentDropZone.classList.add('is-dragging');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            attachmentDropZone.addEventListener(eventName, function(event) {
-                event.preventDefault();
-                attachmentDropZone.classList.remove('is-dragging');
-            });
-        });
-
-        attachmentDropZone.addEventListener('drop', function(event) {
-            if (!event.dataTransfer?.files.length) return;
-            attachmentsInput.files = event.dataTransfer.files;
-            attachmentsInput.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-
         contactForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
@@ -674,9 +626,17 @@ document.addEventListener('DOMContentLoaded', function() {
             submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2" aria-hidden="true"></i>Sending...';
 
             try {
-                const response = await fetch('/api/contact.php', {
+                const formData = new FormData(contactForm);
+                const response = await fetch('/api/contact', {
                     method: 'POST',
-                    body: new FormData(contactForm)
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: formData.get('name'),
+                        email: formData.get('email'),
+                        subject: formData.get('subject'),
+                        message: formData.get('message'),
+                        website: formData.get('website')
+                    })
                 });
                 const responseBody = await response.text();
                 let result;
@@ -684,28 +644,29 @@ document.addEventListener('DOMContentLoaded', function() {
                     result = JSON.parse(responseBody);
                 } catch {
                     const contentType = response.headers.get('content-type');
-                    console.error('Contact endpoint returned a non-JSON response:', response.status, contentType);
-                    if (response.status === 502 || /ECONNREFUSED|http proxy error|proxy error/i.test(responseBody)) {
-                        showContactStatus(
-                            'error',
-                            'The PHP mail server is not running',
-                            'The website could not connect to PHP at 127.0.0.1:8000, so your message was not sent. Stop the current dev server, run "npm run dev" to start both PHP and Vite, then try again.',
-                            true
-                        );
-                        return;
-                    }
+                    console.error('Contact API returned a non-JSON response:', response.status, contentType);
                     showContactStatus(
                         'error',
                         'The contact service returned an unexpected response',
-                        `The server returned HTTP ${response.status} instead of a valid response. Your message was not sent. Check the PHP server terminal, then try again.`,
+                        `The contact API returned HTTP ${response.status} without a valid JSON response. Your message was not sent. Please try again later.`,
                         true
                     );
                     return;
                 }
 
-                if (!response.ok) {
+                if (!result || typeof result !== 'object' || typeof result.success !== 'boolean') {
+                    console.error('Contact API returned an invalid JSON response:', response.status);
+                    showContactStatus(
+                        'error',
+                        'The contact service returned an unexpected response',
+                        'The contact API response was not in the expected format. Your message was not sent; please try again later.',
+                        true
+                    );
+                    return;
+                }
+
+                if (!response.ok || result.success !== true) {
                     const isServerError = response.status >= 500;
-                    const isMailDeliveryError = response.status === 502;
                     const isRateLimited = response.status === 429;
                     const retryAfterMinutes = Math.ceil(Number(response.headers.get('Retry-After')) / 60);
                     const retryMessage = Number.isFinite(retryAfterMinutes) && retryAfterMinutes > 0
@@ -715,18 +676,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         'error',
                         isRateLimited
                             ? 'Please wait before trying again'
-                            : isMailDeliveryError
-                            ? 'The email could not be handed to Gmail'
                             : isServerError
                                 ? 'Your message wasn’t sent'
                                 : 'Please check your details',
-                        isMailDeliveryError
-                            ? 'The PHP server is running but Gmail SMTP rejected or could not accept the message. Check the PHP server terminal for the SMTP diagnostic, then verify the App Password and attachments. A valid-looking sender address only confirms its format.'
-                            : isRateLimited
+                        isRateLimited
                             ? `${result.message || 'The contact form is temporarily rate-limited.'}${retryMessage}`
-                            : isServerError
-                            ? result.message || 'The contact service is temporarily unavailable. Please try again in a little while or email me directly.'
-                            : result.message || 'Check the form details and try again.',
+                            : result.message || (isServerError
+                                ? 'The contact service is temporarily unavailable. Please try again later or email me directly.'
+                                : 'Check the form details and try again.'),
                         isServerError
                     );
                     return;
@@ -734,15 +691,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 showContactStatus('success', 'Message sent', result.message);
                 contactForm.reset();
-                attachmentList.textContent = 'No files selected.';
             } catch (error) {
                 console.error('Contact form submission failed:', error);
                 showContactStatus(
                     'error',
                     'Could not reach the contact service',
-                    error instanceof TypeError
-                        ? 'Check that the PHP server is running, then try again.'
-                        : 'A network error interrupted the request. Your form details are still here; please try again.',
+                    'A network error interrupted the request. Your form details are still here; please try again in a little while.',
                     true
                 );
             } finally {

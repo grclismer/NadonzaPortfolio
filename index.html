@@ -296,7 +296,7 @@
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <form id="contactForm" class="contact-form" enctype="multipart/form-data">
+                    <form id="contactForm" class="contact-form">
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <div class="form-group">
@@ -318,21 +318,6 @@
                         <div class="form-group mb-4">
                             <label for="message">Message</label>
                             <textarea class="form-control" id="message" name="message" rows="5" maxlength="10000" placeholder="Tell me about your project..." required></textarea>
-                        </div>
-                        <div class="form-group mb-4">
-                            <label for="attachments">Attach files (optional)</label>
-                            <div class="attachment-picker" id="attachment-drop-zone">
-                                <input type="file" class="attachment-input" id="attachments" name="attachments[]" accept="image/jpeg,image/png,image/gif,image/webp,.pdf,.docx" aria-describedby="attachment-help attachment-list" multiple>
-                                <label class="attachment-dropzone" for="attachments">
-                                    <span class="attachment-upload-icon" aria-hidden="true"><i class="fas fa-cloud-arrow-up"></i></span>
-                                    <span class="attachment-dropzone-copy">
-                                        <strong>Drop your files here</strong>
-                                        <span>or <span class="attachment-browse">browse files</span> from your device</span>
-                                    </span>
-                                </label>
-                                <small id="attachment-help" class="form-text">Images, PDF, or DOCX <span aria-hidden="true">·</span> Up to 5 files <span aria-hidden="true">·</span> 8 MB each (15 MB total)</small>
-                                <small id="attachment-list" class="form-text attachment-list" aria-live="polite">No files selected.</small>
-                            </div>
                         </div>
                         <div class="form-group website-field" aria-hidden="true">
                             <label for="website">Leave this field empty</label>
