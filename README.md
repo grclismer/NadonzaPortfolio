@@ -1,5 +1,9 @@
 # NadonzaPortfolio
 
+[![Portfolio Home Page](./public/preview.png)](https://lismernadonza.vercel.app/)
+
+[Live Demo](https://lismernadonza.vercel.app/)
+
 ## Development
 
 ### 1. Install dependencies
