@@ -1,6 +1,6 @@
 # NadonzaPortfolio
 
-[![Portfolio Home Page](./public/preview.png)](https://lismernadonza.vercel.app/)
+[![Portfolio Home Page](./public/Portfolio.gif)](https://lismernadonza.vercel.app/)
 
 [Live Demo](https://lismernadonza.vercel.app/)
 
